@@ -25,7 +25,7 @@ def calculate(a: float, b: float, op: str) -> float:
 
 def lambda_handler(event, context):
     """
-    TODO (Step 2): Parse AWS API Gateway proxy events and return:
+    Parse AWS API Gateway proxy events and return:
     {
         "statusCode": 200,
         "headers": {"Content-Type": "application/json"},
@@ -37,8 +37,15 @@ def lambda_handler(event, context):
     3) GET path parameters: event.get("pathParameters") -> {op, a, b}
     Return statusCode 400 with {"error": "..."} JSON on missing/invalid inputs or ValueError.
     """
-    return {
-        "statusCode": 501,
-        "headers": {"Content-Type": "application/json"},
-        "body": json.dumps({"error": "TODO: implement lambda_handler"}),
-    }
+    try:
+        if event.get("body") is not None:
+            params = json.loads(event["body"])
+        else:
+            params = event.get("queryStringParameters") or event.get("pathParameters") or {}
+        a = float(params["a"])
+        b = float(params["b"])
+        op = params["op"]
+        result = calculate(a, b, op)
+        return {"statusCode": 200, "headers": {"Content-Type": "application/json"}, "body": json.dumps({"a": a, "b": b, "op": op, "result": result})}
+    except (KeyError, TypeError, ValueError) as exc:
+        return {"statusCode": 400, "headers": {"Content-Type": "application/json"}, "body": json.dumps({"error": str(exc)})}
