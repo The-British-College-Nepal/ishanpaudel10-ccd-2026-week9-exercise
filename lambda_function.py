@@ -10,7 +10,17 @@ def calculate(a: float, b: float, op: str) -> float:
     - "div" or "divide" -> a / b (raise ValueError("Cannot divide by zero") if b == 0)
     Raise ValueError(f"Unsupported operation: {op}") for unknown operations.
     """
-    raise NotImplementedError("TODO: implement calculate(a, b, op)")
+    if op == "add":
+        return a + b
+    if op in ("sub", "subtract"):
+        return a - b
+    if op in ("mul", "multiply"):
+        return a * b
+    if op in ("div", "divide"):
+        if b == 0:
+            raise ValueError("Cannot divide by zero")
+        return a / b
+    raise ValueError(f"Unsupported operation: {op}")
 
 
 def lambda_handler(event, context):
