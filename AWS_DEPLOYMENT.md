@@ -1,17 +1,20 @@
 # Week 9 AWS Lambda & API Gateway Deployment Evidence
 
-Fill out every field below after deploying `lambda_function.py` to **AWS Lambda (Python 3.12)**, connecting **Amazon API Gateway**, testing live, and deleting the API & Lambda function.
-
-- **Student Name:** TODO
-- **Student ID:** TODO
-- **AWS Region:** TODO (e.g., us-east-1)
-- **Lambda Function Name:** TODO (e.g., ccd-calculator-lambda)
-- **API Gateway Invoke URL:** TODO (e.g., https://abc123.execute-api.us-east-1.amazonaws.com/prod)
-- **Cleanup Confirmed (API Gateway & Lambda Deleted):** TODO (Yes/No)
+- **Student Name:** Ishan Paudel
+- **Student ID:** c7576136
+- **AWS Region:** ap-southeast-2
+- **Lambda Function Name:** ccd-calculator-lambda
+- **API Gateway Invoke URL:** https://qcb9kb638c.execute-api.ap-southeast-2.amazonaws.com
+- **Cleanup Confirmed (API Gateway & Lambda Deleted):** Yes
 
 ## Reflection & Observations
-1. TODO: Paste a sample `curl` command and JSON response from your live API Gateway endpoint.
-2. TODO: Explain how AWS Lambda billing (per request & 1ms duration) differs from EC2 or Elastic Beanstalk.
-3. TODO: Describe the IAM execution role / permission allowing API Gateway to invoke your Lambda function.
-4. TODO: Explain what a "cold start" is in FaaS and when it matters.
-5. TODO: Confirm how you verified both the API Gateway and Lambda function were deleted.
+
+1. Live test before cleanup: `curl -i -X POST -H 'Content-Type: application/json' -d '{"a":10,"b":2,"op":"add"}' https://qcb9kb638c.execute-api.ap-southeast-2.amazonaws.com/calc` returned HTTP 200 and `{"a":10.0,"b":2.0,"op":"add","result":12.0}`. The endpoint is no longer live after deletion.
+
+2. Lambda charges for requests and execution duration (with memory affecting compute cost), rather than charging for a running EC2 instance even when idle. Elastic Beanstalk uses underlying resources such as EC2, which can incur charges while provisioned.
+
+3. The Lambda execution role used AWSLambdaBasicExecutionRole for CloudWatch Logs. API Gateway invoked the function through Lambda's resource-based invoke permission; the execution role governs what the function can do.
+
+4. A cold start occurs when Lambda must initialize a new execution environment before running the handler. It adds latency, especially after inactivity or when scaling to new environments.
+
+5. After deletion, the API Gateway console reported the API deleted and showed 0 APIs. The Lambda console reported the function deleted. The generated execution role was also deleted in IAM.
